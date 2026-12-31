@@ -1,0 +1,102 @@
+name: Playwright CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      full_browser_matrix:
+        description: Run the suite in every configured browser and mobile project
+        type: boolean
+        default: false
+
+concurrency:
+  group: playwright-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      CI: 'true'
+      PLAYWRIGHT_TEST_USER: ${{ secrets.PLAYWRIGHT_TEST_USER }}
+      PLAYWRIGHT_TEST_PASSWORD: ${{ secrets.PLAYWRIGHT_TEST_PASSWORD }}
+      PLAYWRIGHT_BASIC_USER: ${{ secrets.PLAYWRIGHT_BASIC_USER }}
+      PLAYWRIGHT_BASIC_PASSWORD: ${{ secrets.PLAYWRIGHT_BASIC_PASSWORD }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        if: github.event_name != 'schedule' && inputs.full_browser_matrix != true
+        run: npx playwright install --with-deps chromium
+
+      - name: Install all browsers
+        if: github.event_name == 'schedule' || inputs.full_browser_matrix == true
+        run: npx playwright install --with-deps
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Run Chromium tests
+        if: github.event_name != 'schedule' && inputs.full_browser_matrix != true
+        run: npm run test:ci
+
+      - name: Run full browser matrix
+        if: github.event_name == 'schedule' || inputs.full_browser_matrix == true
+        run: npx playwright test --forbid-only
+
+      - name: Generate Allure report
+        if: always() && hashFiles('allure-results/*.json') != ''
+        run: npx allure generate allure-results --clean -o allure-report
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-reports-${{ github.run_id }}
+          path: |
+            playwright-report/
+            allure-results/
+            allure-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish-report:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download test reports
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: playwright-reports-${{ github.run_id }}
+          path: reports
+
+      - name: Publish Allure report
+        uses: peaceiris/actions-gh-pages@4f9cc6602d3f66b9c108549d475ec49e8ef4d45e # v4.0.0
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: reports/allure-report

@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+npm-debug.log
+
+# Playwright
+test-results/
+playwright-report/
+.playwright/
+browsers/
+
+# Allure Reports
+allure-results/
+allure-report/
+.allure/
+
+# Environment & Config
+.env
+.env.local
+.env.*.local
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs & Temp Files
+*.log
+debug.log
+*.tmp
+
+# Screenshots
+# Videos & Traces
+videos/
+traces/
+*.webm
+
+# OS Specific
+__MACOSX/
+Thumbs.db
+.DS_Store
+
+# State & Cache
+state.json
+.auth/
+.playwright/.auth/
+test-data/
+.cache/
+
+# Test download artifacts
+downloads/
+*.zip
+*.pdf
+
+# docs/ is intentionally tracked — do not add it here

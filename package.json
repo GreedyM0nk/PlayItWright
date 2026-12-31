@@ -1,0 +1,55 @@
+{
+  "name": "playitwright",
+  "version": "2.0.0",
+  "description": "Playwright Test automation framework with TypeScript and Allure reporting",
+  "private": true,
+  "license": "ISC",
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || ^26.0.0"
+  },
+  "scripts": {
+    "test": "playwright test --project=chromium",
+    "test:modern": "playwright test tests/ClientAppPO-Modern.spec.ts --project=chromium",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:webkit": "playwright test --project=webkit",
+    "test:mobile": "playwright test --project=mobile-chrome --project=mobile-safari",
+    "test:mobile:chrome": "playwright test --project=mobile-chrome",
+    "test:mobile:safari": "playwright test --project=mobile-safari",
+    "test:desktop": "playwright test --project=chromium --project=firefox --project=webkit",
+    "test:all-browsers": "playwright test",
+    "test:web": "playwright test --grep @Web",
+    "test:e2e": "playwright test --grep @E2E",
+    "test:api": "playwright test --grep @API",
+    "test:allure": "playwright test --reporter=line,allure-playwright",
+    "test:debug": "playwright test --debug",
+    "test:ui": "playwright test --ui",
+    "test:ci": "cross-env CI=1 playwright test --project=chromium --forbid-only",
+    "test:parallel": "playwright test --workers=4",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report",
+    "report:allure": "allure serve allure-results"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "automation",
+    "testing",
+    "allure"
+  ],
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "allure-commandline": "2.38.1",
+    "allure-playwright": "2.15.1",
+    "cross-env": "10.1.0",
+    "exceljs": "4.4.0",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "exceljs": {
+      "unzipper": "0.12.5",
+      "uuid": "11.1.1"
+    }
+  }
+}
