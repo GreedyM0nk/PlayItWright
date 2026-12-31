@@ -36,4 +36,4 @@ Named test locks are enabled for the shared remote demo account. Prefer per-test
 
 `playwright.config.ts` is the configuration source of truth. `PLAYWRIGHT_BASE_URL` can override the default remote demo site. GitHub Actions uses shallow checkout, installs only Chromium for normal runs, and installs the full browser set for scheduled/manual full-matrix runs. Reports are uploaded even for failures; the Pages report is published only after a successful `main` push.
 
-The repository history is large (~1.2 GiB in Git objects), while the checked-out source is small. Shallow clones avoid fetching the old history; history is intentionally preserved, so a normal full clone remains large.
+The source history was reset to a fresh root commit, and the published `gh-pages` tree was retained with its history collapsed to one commit. That branch contains generated Allure reports and is not needed for development; use `git clone --depth 1 --single-branch --branch main ...` to fetch only the framework source and avoid report artifacts.

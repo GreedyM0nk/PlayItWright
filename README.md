@@ -10,16 +10,16 @@ TypeScript end-to-end automation for the Rahul Shetty demo applications, built o
 
 ## Quick start
 
-For a smaller working copy, clone only the latest revision:
+For the fastest source checkout, fetch only the latest `main` revision:
 
 ```powershell
-git clone --depth 1 https://github.com/GreedyM0nk/PlayItWright.git
+git clone --depth 1 --single-branch --branch main https://github.com/GreedyM0nk/PlayItWright.git
 cd PlayItWright
 npm ci
 npx playwright install chromium
 ```
 
-The current checkout is small; most of the full-clone download is historical Git data. Shallow cloning avoids fetching that history but does not reduce the size of a normal full clone.
+The old source history has been replaced with a fresh root commit. The separate `gh-pages` branch keeps the current generated Allure report, so use the single-branch command above to avoid downloading it when you only need the test framework.
 
 Several end-to-end tests use accounts on the external demo sites. Supply their credentials as environment variables; never commit them. In PowerShell:
 
